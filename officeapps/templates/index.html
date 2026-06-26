@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Add Employee | Office Ops{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate-fade-in">
+    <div class="col-lg-8 col-md-10">
+        <div class="text-center mb-5">
+            <h1>Add New Employee</h1>
+            <p class="text-muted">Register a new team member to the system.</p>
+        </div>
+
+        <div class="glass-container">
+            <form method="POST" action="{% url 'addemp' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <!-- Profile Photo Upload -->
+                <div class="mb-5 text-center position-relative">
+                    <label for="profilePicInput" class="cursor-pointer">
+                        <div class="profile-pic-wrapper mx-auto">
+                            <img src="{% if emps.image %}{{ emps.image.url }}{% else %}{% static 'images/modern_avatar.png' %}{% endif %}" 
+                                 alt="Profile Photo" id="profilePreview" class="profile-pic-large glow-cyan">
+                            <div class="profile-pic-overlay">
+                                <i class="bi bi-cloud-arrow-up fs-2"></i>
+                                <span>UPLOAD</span>
+                            </div>
+                        </div>
+                    </label>
+                    <input type="file" name="profile_photo" id="profilePicInput" accept="image/*" style="display: none;">
+                    <p class="small text-muted mt-3">Tap the icon to select an employee photo</p>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label">First Name</label>
+                        <input type="text" name="firstname" class="form-control" placeholder="Hrushikesh" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="lastname" class="form-control" placeholder="Dhore" required>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="email" class="form-control" placeholder="john.doe@company.com" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Age</label>
+                        <input type="number" name="age" class="form-control" placeholder="25" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Salary (₹)</label>
+                        <input type="number" name="salary" class="form-control" placeholder="50000" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Department</label>
+                        <input type="text" name="dept" class="form-control" placeholder="Engineering" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Role</label>
+                        <input type="text" name="role" class="form-control" placeholder="Senior Developer" required>
+                    </div>
+                </div>
+
+                <div class="mt-5 d-grid">
+                    <button type="submit" class="btn btn-modern">Submit Registration</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const fileInput = document.getElementById("profilePicInput");
+  const profilePreview = document.getElementById("profilePreview");
+
+  fileInput.addEventListener("change", function () {
+    const file = this.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        profilePreview.src = e.target.result;
+      }
+      reader.readAsDataURL(file);
+    }
+  });
+</script>
+{% endblock %}

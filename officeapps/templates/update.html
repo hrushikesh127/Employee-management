@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Update Profile | Office Ops{% endblock %}
+
+{% block extra_head %}
+<style>
+    .profile-pic-large {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid var(--primary-color);
+        transition: transform 0.3s ease;
+    }
+
+    .profile-pic-wrapper {
+        width: 150px;
+        height: 150px;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .profile-pic-wrapper:hover .profile-pic-large {
+        transform: scale(1.05);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate-fade-in">
+    <div class="col-lg-8 col-md-10">
+        <div class="text-center mb-5">
+            <h1>Update Employee Profile</h1>
+            <p class="text-muted">Modify the details for {{ emps.firstname|title }}.</p>
+        </div>
+
+        <div class="glass-container">
+            <form method="POST" action="{% url 'update_record' emps.id %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <!-- Profile Photo Upload -->
+                <div class="mb-5 text-center">
+                    <label for="profileImage" class="cursor-pointer">
+                        <div class="profile-pic-wrapper mx-auto">
+                            {% if emps.image %}
+                            <img src="{{ emps.image.url }}" alt="Profile Photo" id="previewImage" class="profile-pic-large shadow-lg">
+                            {% else %}
+                            <img src="{% static 'default-profile.jpg' %}" alt="Profile Photo" id="previewImage" class="profile-pic-large shadow-lg">
+                            {% endif %}
+                        </div>
+                    </label>
+                    <input type="file" id="profileImage" name="image" accept="image/*" style="display: none;">
+                    <p class="small text-muted mt-2">Click photo to update</p>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label">First Name</label>
+                        <input type="text" class="form-control" name="first_name" value="{{ emps.firstname }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" class="form-control" name="last_name" value="{{ emps.lastname }}">
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-control" name="email" value="{{ emps.email }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Age</label>
+                        <input type="number" class="form-control" name="age" value="{{ emps.age }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Salary (₹)</label>
+                        <input type="number" class="form-control" name="salary" value="{{ emps.salary }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Department</label>
+                        <input type="text" class="form-control" name="dept" value="{{ emps.dept }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Role</label>
+                        <input type="text" class="form-control" name="role" value="{{ emps.role }}">
+                    </div>
+                </div>
+
+                <div class="mt-5 d-flex gap-3 justify-content-end">
+                    <a href="{% url 'viewemp' %}" class="btn btn-modern-outline">Cancel</a>
+                    <button type="submit" class="btn btn-modern">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('profileImage').addEventListener('change', function(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById('previewImage');
+
+    if (file && preview) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        preview.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+</script>
+{% endblock %}

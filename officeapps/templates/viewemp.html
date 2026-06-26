@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Directory | Office Ops{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="mb-1">Member Directory</h1>
+            <p class="text-muted">Total Active Members: <span class="text-white fw-bold">{{ emp.count }}</span></p>
+        </div>
+        
+        <form class="d-flex glass-container p-1" style="max-width: 400px;" method="GET">
+            <input class="form-control border-0 bg-transparent text-white" type="search" name="query" placeholder="Search members..." aria-label="Search" value="{{ request.GET.query }}">
+            <button class="btn btn-modern-outline btn-sm" type="submit">Search</button>
+        </form>
+    </div>
+
+    <!-- Sorting Bar -->
+    <div class="d-flex gap-3 mb-4 overflow-x-auto pb-2">
+        <span class="text-muted small align-self-center">Sort by:</span>
+        <a href="?sort=name{% if request.GET.sort == 'name' %}_desc{% endif %}" class="btn btn-sm btn-modern-outline {% if 'name' in request.GET.sort %}active{% endif %}">Name</a>
+        <a href="?sort=salary{% if request.GET.sort == 'salary' %}_desc{% endif %}" class="btn btn-sm btn-modern-outline {% if 'salary' in request.GET.sort %}active{% endif %}">Salary</a>
+        <a href="?sort=id{% if request.GET.sort == 'id' or not request.GET.sort %}_desc{% endif %}" class="btn btn-sm btn-modern-outline {% if 'id' in request.GET.sort or not request.GET.sort %}active{% endif %}">Latest</a>
+    </div>
+
+    <div class="row g-4">
+        {% for emps in emp %}
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="glass-container h-100 member-card text-center p-4">
+                <div class="position-relative d-inline-block mb-3">
+                    <img src="{% if emps.image %}{{ emps.image.url }}{% else %}{% static 'images/modern_avatar.png' %}{% endif %}" class="rounded-circle shadow" style="width: 100px; height: 100px; object-fit: cover; border: 3px solid var(--primary-color);">
+                    <div class="position-absolute bottom-0 end-0 bg-success rounded-circle" style="width: 15px; height: 15px; border: 2px solid var(--bg-dark);"></div>
+                </div>
+                
+                <h5 class="mb-1">{{ emps.firstname }} {{ emps.lastname }}</h5>
+                <p class="text-gradient-cyan small fw-bold mb-3">{{ emps.role }}</p>
+                
+                <div class="d-flex justify-content-center gap-2 mb-4">
+                    <div class="badge bg-dark-glass text-main fw-normal p-2 px-3 border border-secondary">{{ emps.dept }}</div>
+                </div>
+
+                <div class="mt-auto pt-3 border-top border-secondary d-flex justify-content-center gap-2">
+                    <a href="{% url 'gotoemail' emps.id %}" class="btn btn-icon-modern" title="Message"><i class="bi bi-envelope"></i></a>
+                    <button class="btn btn-icon-modern" title="View Tasks" data-bs-toggle="modal" data-bs-target="#viewTasksModal{{ emps.user.id }}"><i class="bi bi-list-ul"></i></button>
+                    <button class="btn btn-icon-modern" title="Assign Task" data-bs-toggle="modal" data-bs-target="#taskModal{{ emps.user.id }}"><i class="bi bi-calendar-plus"></i></button>
+                    <div class="dropdown d-inline-block">
+                        <button class="btn btn-icon-modern" data-bs-toggle="dropdown"><i class="bi bi-three-dots-vertical"></i></button>
+                        <ul class="dropdown-menu glass-container shadow-lg border-secondary">
+                            <li><a class="dropdown-item text-main" href="{% url 'gotoupdate' emps.id %}">Edit Details</a></li>
+                            <li><hr class="dropdown-divider border-secondary"></li>
+                            <li><form action="{% url 'deletemp' emps.id %}" method="POST" class="m-0">{% csrf_token %}<button type="submit" class="dropdown-item text-danger">Remove</button></form></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-people text-muted mb-3" style="font-size: 3rem;"></i>
+            <h3 class="text-muted">No members found</h3>
+            <p>Try adjusting your search or register new members.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Modals must be placed outside any stacking context! -->
+{% for emps in emp %}
+<div class="modal fade" id="taskModal{{ emps.user.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-container p-0 border-0" style="background: var(--bg-darker);">
+            <div class="modal-header border-bottom border-secondary p-4">
+                <h5 class="modal-title">Assign Task to {{ emps.firstname }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{% url 'assign_task' %}" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="emp_id" value="{{ emps.user.id }}">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label">Task Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="Complete Q2 Audit">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="Analyze the financial statements for Q2..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Deadline</label>
+                        <input type="datetime-local" name="deadline" class="form-control">
+                    </div>
+                </div>
+                <div class="modal-footer border-top border-secondary p-4">
+                    <button type="button" class="btn btn-modern-outline" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-modern">Assign Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% for emps in emp %}
+<!-- View Tasks Modal -->
+<div class="modal fade" id="viewTasksModal{{ emps.user.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content glass-container p-0 border-0" style="background: var(--bg-darker);">
+            <div class="modal-header border-bottom border-secondary p-4">
+                <h5 class="modal-title">Task Progress: {{ emps.firstname }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover mb-0">
+                        <thead class="text-white-50 small text-uppercase">
+                            <tr>
+                                <th>Task Title</th>
+                                <th>Deadline</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-white">
+                            {% for task in emps.user.tasks.all %}
+                            <tr>
+                                <td class="py-3">
+                                    <div class="fw-bold">{{ task.title }}</div>
+                                    <div class="small text-white-50">{{ task.description|truncatewords:10 }}</div>
+                                </td>
+                                <td class="py-3 small">{{ task.deadline|date:"M d, g:i A" }}</td>
+                                <td class="py-3 text-center">
+                                    <span class="badge {% if task.status == 'Pending' %}bg-danger{% elif task.status == 'In Progress' %}bg-warning text-white{% else %}bg-success{% endif %}">
+                                        {{ task.status }}
+                                    </span>
+                                </td>
+                                <td class="py-3 text-end">
+                                    <form action="{% url 'delete_task' task.id %}" method="POST" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger border-0"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center py-4 text-muted">No tasks assigned yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer border-top border-secondary p-4">
+                <button type="button" class="btn btn-modern" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

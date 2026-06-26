@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register | Office Ops{% endblock %}
+
+{% block extra_head %}
+<style>
+    .auth-container {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 0;
+    }
+    
+    .auth-card {
+        max-width: 600px;
+        width: 100%;
+        transition: max-width 0.4s ease;
+    }
+
+    .auth-card.wide {
+        max-width: 850px;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .role-selector {
+        display: flex;
+        gap: 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 0.5rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+    }
+
+    .role-option {
+        flex: 1;
+        text-align: center;
+        padding: 0.75rem;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 600;
+        color: var(--text-muted);
+        border: 1px solid transparent;
+    }
+
+    .role-option.active {
+        background: var(--primary-color);
+        color: white;
+        box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+    }
+
+    .dynamic-section {
+        display: none;
+    }
+
+    .dynamic-section.active {
+        display: block;
+        animation: fadeIn 0.4s ease-out;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container animate-fade-in">
+    <div id="authCard" class="auth-card">
+        <div class="auth-header">
+            <h1 class="text-white mb-2">Create Account</h1>
+            <p class="text-muted">Choose your role to get started with Office Ops</p>
+        </div>
+
+        <div class="glass-container mt-4">
+            <form action="{% url 'signup' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="role" id="roleInput" value="Employee">
+
+                <!-- Shared Credentials -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-control" name="username" placeholder="name@company.com" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" name="pass" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <hr class="my-4" style="border-color: var(--glass-border);">
+
+                <!-- Employee Section -->
+                <div id="employeeSection" class="dynamic-section active">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control employee-req" name="firstname" placeholder="Jane">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control employee-req" name="lastname" placeholder="Smith">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" class="form-control employee-req" name="phone" placeholder="+1 (555) 000-0000">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Joining Date</label>
+                            <input type="date" class="form-control employee-req" name="joining_date">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Department</label>
+                            <input type="text" class="form-control employee-req" name="dept" placeholder="Engineering">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Position / Role</label>
+                            <input type="text" class="form-control employee-req" name="position" placeholder="Backend Dev">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Home Address</label>
+                            <textarea class="form-control employee-req" name="address" rows="2" placeholder="123 Main St, City, Country"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Company to Join</label>
+                            <input type="text" class="form-control employee-req" name="emp_company" placeholder="Acme Corp">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Profile Picture</label>
+                            <input type="file" class="form-control" name="profile_photo" accept="image/*">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 d-grid">
+                    <button type="submit" class="btn btn-modern">Complete Registration</button>
+                </div>
+
+                <p class="text-center text-muted small mt-4 mb-0">
+                    Already have an account? <a href="{% url 'gotologin' %}" class="text-gradient-cyan text-decoration-none fw-bold">Sign In</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const card = document.getElementById('authCard');
+        card.classList.add('wide');
+        const empReqFields = document.querySelectorAll('.employee-req');
+        empReqFields.forEach(f => f.required = true);
+    });
+</script>
+{% endblock %}

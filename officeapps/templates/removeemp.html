@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Remove Employee | Office Ops{% endblock %}
+
+{% block extra_head %}
+<style>
+    .table-glass {
+        background: var(--card-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+    }
+    
+    .table {
+        margin-bottom: 0;
+        color: var(--text-main);
+    }
+
+    .table thead th {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--primary-color);
+        border-bottom: 1px solid var(--glass-border);
+        padding: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+    }
+
+    .table tbody td {
+        padding: 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .btn-delete-modern {
+        background: rgba(255, 71, 87, 0.1);
+        color: var(--danger-color);
+        border: 1px solid rgba(255, 71, 87, 0.2);
+        padding: 6px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-delete-modern:hover {
+        background: var(--danger-color);
+        color: white;
+        box-shadow: 0 0 15px rgba(255, 71, 87, 0.4);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="row align-items-center mb-5">
+        <div class="col-md-6">
+            <h1>Remove Personnel</h1>
+            <p class="text-muted">Search and remove employees from the active registry.</p>
+        </div>
+        <div class="col-md-6">
+            <form method="GET" action="{% url 'removeemp' %}">
+                <div class="input-group">
+                    <input type="text" name="query" class="form-control" placeholder="Search by name..." value="{{ request.GET.query }}">
+                    <button class="btn btn-modern" type="submit">Search</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-glass shadow-lg">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th class="d-none d-md-table-cell">Salary</th>
+                        <th class="d-none d-md-table-cell">Role</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emps in emp %}
+                    <tr>
+                        <td class="fw-bold">{{ emps.firstname|title }}</td>
+                        <td class="text-muted">{{ emps.lastname|title }}</td>
+                        <td class="d-none d-md-table-cell">₹{{ emps.salary }}</td>
+                        <td>
+                            <span class="badge" style="background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.2); color: var(--primary-color);">{{ emps.role }}</span>
+                        </td>
+                        <td class="text-end">
+                            <form action="{% url 'deletemp' emps.id %}" method="POST" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-delete-modern" onclick="return confirm('Are you sure you want to remove this employee?')">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            No employees found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

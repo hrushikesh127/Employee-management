@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Workspace | Office Ops{% endblock %}
+
+{% block extra_head %}
+<style>
+    .workspace-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+    
+    .profile-banner {
+        height: 150px;
+        background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+        border-radius: 20px 20px 0 0;
+        position: relative;
+    }
+
+    .profile-avatar-large {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        border: 5px solid var(--bg-dark);
+        position: absolute;
+        bottom: -70px;
+        left: 50px;
+        object-fit: cover;
+        background: var(--bg-dark);
+    }
+
+    .profile-summary {
+        padding: 85px 50px 30px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .info-item {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 1.25rem;
+        border-radius: 15px;
+        border: 1px solid var(--glass-border);
+    }
+
+    .info-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        letter-spacing: 1px;
+        margin-bottom: 0.5rem;
+    }
+
+    .info-value {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+
+    /* Task Styles */
+    .task-card {
+        transition: transform 0.3s ease, border-color 0.3s ease;
+        border: 1px solid var(--glass-border);
+    }
+
+    .task-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--primary-color);
+    }
+
+    .task-status-pending { border-left: 4px solid var(--accent-color); }
+    .task-status-progress { border-left: 4px solid #f9ca24; }
+    .task-status-completed { border-left: 4px solid var(--success-color); }
+
+    .summary-card {
+        background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.1), rgba(var(--secondary-rgb), 0.1));
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="workspace-container animate-fade-in">
+    <!-- Profile Section -->
+    <div class="glass-container p-0 overflow-hidden mb-5">
+        <div class="profile-banner">
+            <img src="{% if emp.image %}{{ emp.image.url }}{% else %}{% static 'images/modern_avatar.png' %}{% endif %}" 
+                 class="profile-avatar-large shadow-lg">
+        </div>
+
+        <div class="profile-summary">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="mb-1">{{ emp.firstname }} {{ emp.lastname }}</h1>
+                    <p class="text-gradient-cyan fw-bold mb-4">{{ emp.role }} • {{ emp.dept }}</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <div class="badge bg-dark-glass p-3 px-4 border border-secondary shadow-sm">
+                        <span class="text-white-50 small">Joined:</span> 
+                        <span class="text-white ms-2">{{ emp.joining_date }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="my-4" style="border-color: var(--glass-border);">
+
+            <div class="summary-card p-4">
+                <div class="row text-center g-4">
+                    <div class="col-md-3 border-end border-secondary">
+                        <div class="fs-2 fw-bold text-white">{{ summary.total }}</div>
+                        <div class="text-white-50 small text-uppercase">Total Tasks</div>
+                    </div>
+                    <div class="col-md-3 border-end border-secondary">
+                        <div class="fs-2 fw-bold text-accent">{{ summary.pending }}</div>
+                        <div class="text-white-50 small text-uppercase">Pending</div>
+                    </div>
+                    <div class="col-md-3 border-end border-secondary">
+                        <div class="fs-2 fw-bold text-success">{{ summary.completed }}</div>
+                        <div class="text-white-50 small text-uppercase">Completed</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="fs-2 fw-bold text-primary">{{ summary.completion_rate }}%</div>
+                        <div class="text-white-50 small text-uppercase">Success Rate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tasks Section -->
+    <div class="row g-5">
+        <div class="col-lg-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="mb-0"><i class="bi bi-list-task me-3 text-primary"></i>My Assigned Tasks</h3>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-modern-outline" data-bs-toggle="modal" data-bs-target="#reportIssueModal">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Report Issue
+                    </button>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-modern-outline dropdown-toggle" data-bs-toggle="dropdown">Filter Tasks</button>
+                        <ul class="dropdown-menu glass-container border-secondary">
+                            <li><a class="dropdown-item text-main" href="#">Assigned to Me</a></li>
+                            <li><a class="dropdown-item text-main" href="#">Deadline Approaching</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                {% for task in tasks %}
+                <div class="col-md-6">
+                    <div class="glass-container h-100 p-4 task-card 
+                         task-status-{% if task.status == 'Pending' %}pending{% elif task.status == 'In Progress' %}progress{% else %}completed{% endif %}">
+                        
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="text-white">{{ task.title }}</h5>
+                            <span class="badge {% if task.status == 'Pending' %}bg-danger{% elif task.status == 'In Progress' %}bg-warning text-white{% else %}bg-success{% endif %}">
+                                {{ task.status }}
+                            </span>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="text-muted small text-uppercase mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Task Description</div>
+                            <p class="text-main small mb-0" style="line-height: 1.6; opacity: 0.9;">{{ task.description|linebreaksbr }}</p>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top border-secondary">
+                            <div class="text-white-50 small">
+                                <i class="bi bi-clock-history me-2"></i>{{ task.deadline|date:"M d, g:i A" }}
+                            </div>
+                            
+                            <form action="{% url 'update_task_status' task.id %}" method="POST" class="d-flex gap-2">
+                                {% csrf_token %}
+                                <select name="status" class="form-select form-select-sm bg-dark text-white border-secondary" style="width: auto;" onchange="this.form.submit()">
+                                    <option value="Pending" {% if task.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="In Progress" {% if task.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                    <option value="Completed" {% if task.status == 'Completed' %}selected{% endif %}>Completed</option>
+                                </select>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="glass-container text-center py-5 border-dashed">
+                        <i class="bi bi-emoji-smile text-white-50" style="font-size: 3rem;"></i>
+                        <h4 class="text-white mt-3">All caught up!</h4>
+                        <p class="text-white-50 mb-0">No tasks currently assigned. Enjoy your day!</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+</div> <!-- Close workspace-container -->
+{% endblock %}
+
+{% block modals %}
+<!-- Report Issue Modal -->
+<div class="modal fade" id="reportIssueModal" tabindex="-1" aria-labelledby="reportIssueModalLabel" aria-hidden="true" style="z-index: 1060;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="background: #121212; border-radius: 20px;">
+            <form action="{% url 'report_issue' %}" method="POST">
+                {% csrf_token %}
+                <div class="p-4 border-bottom border-secondary">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="modal-title text-white m-0" id="reportIssueModalLabel">Report an Issue</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <div class="mb-4">
+                        <label class="form-label text-white-50 small text-uppercase fw-bold">Subject</label>
+                        <input type="text" name="subject" class="form-control bg-dark border-secondary text-white" placeholder="e.g., Software Access Issue" required>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label text-white-50 small text-uppercase fw-bold">Description</label>
+                        <textarea name="description" class="form-control bg-dark border-secondary text-white" rows="4" placeholder="Detail the problem you're experiencing..." required></textarea>
+                    </div>
+                </div>
+                <div class="p-4 border-top border-secondary text-end">
+                    <button type="button" class="btn btn-modern-outline me-2" data-bs-dismiss="modal" style="padding: 0.5rem 1.25rem;">Cancel</button>
+                    <button type="submit" class="btn btn-modern" style="padding: 0.5rem 1.25rem;">Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

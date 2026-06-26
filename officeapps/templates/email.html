@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Compose Email | Office Ops{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center animate-fade-in">
+    <div class="col-lg-6 col-md-8">
+        <div class="text-center mb-5">
+            <h1>Send Notification</h1>
+            <p class="text-muted">Compose an email to <span class="text-white fw-bold">{{ data.firstname }} {{ data.lastname }}</span>.</p>
+        </div>
+
+        <div class="glass-container">
+            <form action="{% url 'handlesend' %}" method="POST">
+                {% csrf_token %}
+
+                <div class="mb-4">
+                    <label class="form-label">Recipient Address</label>
+                    <div class="form-control-plaintext text-gradient-cyan fw-bold fs-5">
+                        {{ data.email }}
+                    </div>
+                    <input type="hidden" name="email" value="{{ data.email }}">
+                </div>
+
+                <div class="mb-4">
+                    <label for="subject" class="form-label">Subject Line</label>
+                    <input type="text" id="subject" name="subject" class="form-control" placeholder="Notification from Office Admin" required>
+                </div>
+
+                <div class="mb-4">
+                    <label for="message" class="form-label">Message Content</label>
+                    <textarea id="message" name="message" class="form-control" rows="8" placeholder="Type your message here..." required></textarea>
+                </div>
+
+                <div class="mt-5 d-flex gap-3 justify-content-end">
+                    <a href="{% url 'viewemp' %}" class="btn btn-modern-outline">Back to Dashboard</a>
+                    <button type="submit" class="btn btn-modern">Send Email Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
